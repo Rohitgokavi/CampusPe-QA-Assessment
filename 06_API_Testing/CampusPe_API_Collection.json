@@ -1,0 +1,820 @@
+{
+  "info": {
+    "_postman_id": "c7a8492e-2e5b-4a39-b53d-campuspe-qa-01",
+    "name": "CampusPe Pre-Prod Verified API Collection",
+    "description": "Authorized public and pre-authentication endpoints directly observed via normal application interactions on https://preprod-5927.campuspe.com/ (API host: https://api-preprod.campuspe.com).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "api_base",
+      "value": "https://api-preprod.campuspe.com"
+    },
+    {
+      "key": "web_base",
+      "value": "https://preprod-5927.campuspe.com"
+    },
+    {
+      "key": "sample_job_id",
+      "value": "smartrecruiters%3Asmartrecruiters%3AUbisoft%3A744000164223979"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Authentication",
+      "item": [
+        {
+          "name": "GET Current Session User (/api/auth/me)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://preprod-5927.campuspe.com"
+              },
+              {
+                "key": "Referer",
+                "value": "https://preprod-5927.campuspe.com/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_base}}/api/auth/me",
+              "protocol": "https",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Has data.user property', () => pm.expect(pm.response.json().data).to.have.property('user'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET OAuth Client Config (/api/auth/config)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://preprod-5927.campuspe.com"
+              },
+              {
+                "key": "Referer",
+                "value": "https://preprod-5927.campuspe.com/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_base}}/api/auth/config",
+              "protocol": "https",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "config"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Contains googleClientId', () => pm.expect(pm.response.json().data.googleClientId).to.be.a('string').and.not.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Login - Invalid Synthetic Credentials (Negative 401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://preprod-5927.campuspe.com"
+              },
+              {
+                "key": "Referer",
+                "value": "https://preprod-5927.campuspe.com/"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{api_base}}/api/auth/login",
+              "protocol": "https",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"qa.nonexistent.test@example.invalid\",\n  \"password\": \"WrongPassword123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Returns INVALID_CREDENTIALS error', () => pm.expect(pm.response.json().error.code).to.eql('INVALID_CREDENTIALS'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Login - Empty Payload (Negative 400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://preprod-5927.campuspe.com"
+              },
+              {
+                "key": "Referer",
+                "value": "https://preprod-5927.campuspe.com/"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{api_base}}/api/auth/login",
+              "protocol": "https",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Returns VALIDATION_ERROR', () => pm.expect(pm.response.json().error.code).to.eql('VALIDATION_ERROR'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Forgot Password - Nonexistent Email (Negative 404)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://preprod-5927.campuspe.com"
+              },
+              {
+                "key": "Referer",
+                "value": "https://preprod-5927.campuspe.com/"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{api_base}}/api/auth/password/forgot",
+              "protocol": "https",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "password",
+                "forgot"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"qa.nonexistent.test@example.invalid\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Returns NO_ACCOUNT code', () => pm.expect(pm.response.json().error.code).to.eql('NO_ACCOUNT'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 - Live Jobs Feed & Search",
+      "item": [
+        {
+          "name": "GET Live Jobs India Default Page 1",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://preprod-5927.campuspe.com"
+              },
+              {
+                "key": "Referer",
+                "value": "https://preprod-5927.campuspe.com/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_base}}/api/jobs/live?country=india&sort=recommended&limit=20&offset=0",
+              "protocol": "https",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "api",
+                "jobs",
+                "live"
+              ],
+              "query": [
+                {
+                  "key": "country",
+                  "value": "india"
+                },
+                {
+                  "key": "sort",
+                  "value": "recommended"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Returns up to 20 jobs', () => pm.expect(pm.response.json().data.jobs.length).to.be.at.most(20));",
+                  "const jobs = pm.response.json().data.jobs; if (jobs.length) pm.collectionVariables.set('sample_job_id', encodeURIComponent(jobs[0].id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Live Jobs Filtered - Workplace Remote",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://preprod-5927.campuspe.com"
+              },
+              {
+                "key": "Referer",
+                "value": "https://preprod-5927.campuspe.com/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_base}}/api/jobs/live?country=india&sort=recommended&limit=20&workplace=Remote&offset=0",
+              "protocol": "https",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "api",
+                "jobs",
+                "live"
+              ],
+              "query": [
+                {
+                  "key": "country",
+                  "value": "india"
+                },
+                {
+                  "key": "sort",
+                  "value": "recommended"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "workplace",
+                  "value": "Remote"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('All returned jobs have Remote workplace', () => pm.response.json().data.jobs.forEach(j => pm.expect(j.workplace).to.eql('Remote')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Live Jobs Boundary - Invalid limit=0 & offset=-1 (400)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://preprod-5927.campuspe.com"
+              },
+              {
+                "key": "Referer",
+                "value": "https://preprod-5927.campuspe.com/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_base}}/api/jobs/live?country=india&limit=0&offset=-1",
+              "protocol": "https",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "api",
+                "jobs",
+                "live"
+              ],
+              "query": [
+                {
+                  "key": "country",
+                  "value": "india"
+                },
+                {
+                  "key": "limit",
+                  "value": "0"
+                },
+                {
+                  "key": "offset",
+                  "value": "-1"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error object present', () => pm.expect(pm.response.json().error.code).to.eql('VALIDATION_ERROR'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Job Details by Encoded ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://preprod-5927.campuspe.com"
+              },
+              {
+                "key": "Referer",
+                "value": "https://preprod-5927.campuspe.com/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_base}}/api/jobs/live/{{sample_job_id}}",
+              "protocol": "https",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "api",
+                "jobs",
+                "live",
+                "{{sample_job_id}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Job description present', () => pm.expect(pm.response.json().data.job).to.have.property('description'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Job Details - Nonexistent ID (Negative 404)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://preprod-5927.campuspe.com"
+              },
+              {
+                "key": "Referer",
+                "value": "https://preprod-5927.campuspe.com/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_base}}/api/jobs/live/nonexistent-job-id-999999",
+              "protocol": "https",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "api",
+                "jobs",
+                "live",
+                "nonexistent-job-id-999999"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Returns NOT_FOUND code', () => pm.expect(pm.response.json().error.code).to.eql('NOT_FOUND'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 - Tracking, Waitlist & Resume Validation",
+      "item": [
+        {
+          "name": "POST Track Event - Valid UI Event (upload_open)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://preprod-5927.campuspe.com"
+              },
+              {
+                "key": "Referer",
+                "value": "https://preprod-5927.campuspe.com/"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{api_base}}/api/jobs/live/track",
+              "protocol": "https",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "api",
+                "jobs",
+                "live",
+                "track"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"upload_open\",\n  \"session\": \"s_qa_postman_test\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 204 or 200', () => pm.expect([200, 204]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Track Event - Empty Payload (Negative 400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://preprod-5927.campuspe.com"
+              },
+              {
+                "key": "Referer",
+                "value": "https://preprod-5927.campuspe.com/"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{api_base}}/api/jobs/live/track",
+              "protocol": "https",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "api",
+                "jobs",
+                "live",
+                "track"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Returns BAD_EVENT', () => pm.expect(pm.response.json().error.code).to.eql('BAD_EVENT'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Waitlist - Valid Synthetic Email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://preprod-5927.campuspe.com"
+              },
+              {
+                "key": "Referer",
+                "value": "https://preprod-5927.campuspe.com/"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{api_base}}/api/jobs/live/waitlist",
+              "protocol": "https",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "api",
+                "jobs",
+                "live",
+                "waitlist"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"qa.postman.test@example.invalid\",\n  \"role\": \"college\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('data.ok is true', () => pm.expect(pm.response.json().data.ok).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Waitlist - Malformed Email (Negative 400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://preprod-5927.campuspe.com"
+              },
+              {
+                "key": "Referer",
+                "value": "https://preprod-5927.campuspe.com/"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{api_base}}/api/jobs/live/waitlist",
+              "protocol": "https",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "api",
+                "jobs",
+                "live",
+                "waitlist"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"not-an-email\",\n  \"role\": \"college\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Returns BAD_EMAIL', () => pm.expect(pm.response.json().error.code).to.eql('BAD_EMAIL'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Resume Link - Unsupported Direct URL (Negative 400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://preprod-5927.campuspe.com"
+              },
+              {
+                "key": "Referer",
+                "value": "https://preprod-5927.campuspe.com/"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{api_base}}/api/jobs/live/resume",
+              "protocol": "https",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "api",
+                "jobs",
+                "live",
+                "resume"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"url\": \"https://example.invalid/fake-resume.pdf\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Returns BAD_URL', () => pm.expect(pm.response.json().error.code).to.eql('BAD_URL'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
